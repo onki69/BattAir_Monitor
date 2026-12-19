@@ -2,7 +2,7 @@
 
 Liest BattAir-Akkuadapter per Bluetooth LE mit einem ESP32 aus, meldet die Daten per MQTT an Home Assistant und zeigt sie auf einer eigenen Webseite an.
 
-Basis ist [christoph292/BattAirMonitorToHomeAssistant](https://github.com/christoph292/BattAirMonitorToHomeAssistant) (GPL-3.0). Das BLE-Protokoll und die Home-Assistant-Entitäten sind unverändert übernommen. Ein bestehendes HA-Gerät „BattAirMonitor“ und die gespeicherte Akku-Reihenfolge bleiben nach dem Update erhalten.
+Basis ist [christoph292/BattAirMonitorToHomeAssistant](https://github.com/christoph292/BattAirMonitorToHomeAssistant) (AGPL-3.0). Das BLE-Protokoll und die Home-Assistant-Entitäten sind unverändert übernommen. Ein bestehendes HA-Gerät „BattAirMonitor“ und die gespeicherte Akku-Reihenfolge bleiben nach dem Update erhalten.
 
 ## Neu gegenüber dem Original
 
@@ -118,4 +118,8 @@ tools/webtest/            Test der Webseite (Node.js): npm install && npm test
 
 ## Lizenz
 
-GPL-3.0, siehe [LICENSE](LICENSE).
+GNU Affero General Public License v3.0 (AGPL-3.0), siehe [LICENSE](LICENSE).
+
+Das Projekt baut auf [christoph292/BattAirMonitorToHomeAssistant](https://github.com/christoph292/BattAirMonitorToHomeAssistant) auf, das unter der AGPL-3.0 steht, und bleibt deshalb unter derselben Lizenz. Wer eine veränderte Fassung weitergibt, muss den Quelltext ebenfalls unter der AGPL-3.0 bereitstellen.
+
+Verwendete Bibliotheken: [NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) (Apache-2.0) und [home-assistant-integration](https://github.com/dawidchyrzynski/arduino-home-assistant) (AGPL-3.0).
