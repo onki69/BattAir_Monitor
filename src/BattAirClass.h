@@ -9,7 +9,19 @@ class BattAirClass {
     BattAirClass();
     void setDataToEncrypt(uint8_t* data, size_t length);
     void setMacAdress(int macAdress);
-    void getEncryptData();
+    void reset();       // alle Messwerte auf 0 / leer setzen
+
+    // Bitmaske der empfangenen Antworttypen (siehe RX_*)
+    static constexpr uint16_t RX_HARDWARE = 1 << 0;
+    static constexpr uint16_t RX_ABNORMAL = 1 << 1;
+    static constexpr uint16_t RX_BLENAME  = 1 << 2;
+    static constexpr uint16_t RX_LOOPREC  = 1 << 3;
+    static constexpr uint16_t RX_USERPAR  = 1 << 4;
+    static constexpr uint16_t RX_REALTIME0 = 1 << 5;
+    static constexpr uint16_t RX_REALTIME1 = 1 << 6;
+    static constexpr uint16_t RX_OEM      = 1 << 7;
+    uint16_t receivedMask;
+
     int publicVariable; // Öffentliche Variable
     String Name;
     int32_t Rssi;
@@ -70,7 +82,7 @@ class BattAirClass {
 
     struct LoopRecordResponseState {
       int bleID;
-      long cycleInformation;
+      int64_t cycleInformation;
       int cycleNumber;
       int recordNumber;
     } LoopRecordResponse; // Öffentliche Strukturvariable

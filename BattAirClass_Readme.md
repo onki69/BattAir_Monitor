@@ -19,8 +19,11 @@ Sets the MAC address of the device.
 ### `void setDataToEncrypt(uint8_t* data, size_t length)`
 Encrypts data using the MAC address and parses the response based on the first byte of the data.
 
-### `void getEncryptData()`
-Activates the device by setting the corresponding pin to LOW.
+### `void reset()`
+Resets all parsed values to zero / empty and clears `receivedMask`.
+
+### `uint16_t receivedMask`
+Bit mask of the response types received since the last `reset()` (`RX_HARDWARE`, `RX_REALTIME0`, ...).
 
 ### `void parseBatteryOEMParametersResponse(uint8_t* response, size_t length)`
 Parses the response for battery OEM parameters and stores the values in the `BatteryOEMParametersResponse` struct.
@@ -49,4 +52,4 @@ Parses the response for BLE name and stores the values in the `BleNameResponse` 
 ### `int16_t convertToInt16(uint8_t* array, int startIndex, size_t length)`
 Converts two bytes from the array starting at `startIndex` to an `int16_t` value.
 
-For more details, you can view the [source file](https://github.com/christoph292/BattAirMonitorToHomeAssistant/blob/main/BattAirClass.cpp).
+For more details, you can view the [source file](src/BattAirClass.cpp).

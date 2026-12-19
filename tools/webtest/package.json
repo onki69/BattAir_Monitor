@@ -1,0 +1,7 @@
+{
+  "name": "battairmonitor-webtest",
+  "private": true,
+  "description": "Testet die Webseite aus src/web_index.h in jsdom gegen eine simulierte API",
+  "scripts": { "test": "node test.js" },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}

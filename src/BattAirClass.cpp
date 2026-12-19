@@ -1,16 +1,28 @@
 #include "BattAirClass.h"
 
 BattAirClass::BattAirClass(int macAdress) {
+  reset();
   _macAdress = macAdress;
-  Name = "";
-  Rssi = 0;
-  Status = "";
-
 }
 BattAirClass::BattAirClass() {
+  reset();
+}
+
+void BattAirClass::reset() {
+  _macAdress = 0;
+  publicVariable = 0;
   Name = "";
   Rssi = 0;
   Status = "";
+  receivedMask = 0;
+  BatteryOEMParametersResponse = BatteryOEMParametersResponseState();
+  RealTimeParameter1Response = RealTimeParameter1ResponseState();
+  RealTimeParameter0Response = RealTimeParameter0ResponseState();
+  HardwareInfoClass = HardwareInfoClassState();
+  LoopRecordResponse = LoopRecordResponseState();
+  AbnormalStatisticsResponse = AbnormalStatisticsResponseState();
+  UserParameterResponse = UserParameterResponseState();
+  BleNameResponse = BleNameResponseState();
 }
 
 void BattAirClass::setMacAdress(int macAdress){
@@ -30,41 +42,49 @@ void BattAirClass::setDataToEncrypt( uint8_t* data, size_t length) {
     //Serial.print("Parse Funktion:BatteryOEMParameters gefunden. Byte: ");
      //Serial.println(data[0]);
     parseBatteryOEMParametersResponse(data,length);
+    receivedMask |= RX_OEM;
     break;
   case 19:
     //Serial.print("Parse Funktion:parseRealTimeParameter1Response gefunden. Byte: ");
     //Serial.println(data[0]);
     parseRealTimeParameter1Response(data,length);
+    receivedMask |= RX_REALTIME1;
     break;
   case 17:
     //Serial.print("Parse Funktion:parseRealTimeParameter0Response gefunden. Byte: ");
      //Serial.println(data[0]);
     parseRealTimeParameter0Response(data,length);
+    receivedMask |= RX_REALTIME0;
     break;
   case 15:
     //Serial.print("Parse Funktion:parseUserParameterResponse gefunden. Byte: ");
      //Serial.println(data[0]);
     parseUserParameterResponse(data,length);
+    receivedMask |= RX_USERPAR;
     break;
   case 7:
     //Serial.print("Parse Funktion:parseBleNameResponse gefunden. Byte: ");
      //Serial.println(data[0]);
     parseBleNameResponse(data,length);
+    receivedMask |= RX_BLENAME;
     break;
   case 11:
     //Serial.print("Parse Funktion:parseLoopRecordResponse gefunden. Byte: ");
      //Serial.println(data[0]);
     parseLoopRecordResponse(data,length);
+    receivedMask |= RX_LOOPREC;
     break;
   case 5:
     //Serial.print("Parse Funktion:parseAbnormalStatisticsResponse gefunden. Byte: ");
      //Serial.println(data[0]);
     parseAbnormalStatisticsResponse(data,length);
+    receivedMask |= RX_ABNORMAL;
     break;
   case 3:
     //Serial.print("Parse Funktion:parseHardwareInfoClass gefunden. Byte: ");
      //Serial.println(data[0]);
     parseHardwareInfoClass(data,length);
+    receivedMask |= RX_HARDWARE;
     break;
 
 
@@ -76,9 +96,6 @@ void BattAirClass::setDataToEncrypt( uint8_t* data, size_t length) {
 
 }
 
-void BattAirClass::getEncryptData() {
-  digitalWrite(_macAdress, LOW);
-}
 
 void BattAirClass::parseBatteryOEMParametersResponse(uint8_t* response, size_t length) {
   /*  Serial.println("Response:");
@@ -371,15 +388,11 @@ void BattAirClass::parseLoopRecordResponse(uint8_t* response, size_t length) {
   i = response[5] & 0xFF;
   LoopRecordResponse.cycleNumber = i;
   LoopRecordResponse.cycleNumber = (response[6] & 0xFF) << 8 | i;
-  long l = response[7] & 0xFF;
+  int64_t l = 0;
+  for (int b = 0; b < 5; b++) {
+    l |= (int64_t)(response[7 + b] & 0xFF) << (8 * b);
+  }
   LoopRecordResponse.cycleInformation = l;
-  l |= (response[8] & 0xFF) << 8;
-  LoopRecordResponse.cycleInformation = l;
-  l |= (response[9] & 0xFF) << 16;
-  LoopRecordResponse.cycleInformation = l;
-  l |= (response[10] & 0xFF) << 24;
-  LoopRecordResponse.cycleInformation = l;
-  LoopRecordResponse.cycleInformation = l | (response[11] & 0xFF) << 32;
 
 
 /*    Serial.print("recordNumber: ");
@@ -496,16 +509,14 @@ void BattAirClass::parseBleNameResponse(uint8_t* response, size_t length) {
       
       BleNameResponse.bleID = i;
       BleNameResponse.bleID = (response[2] & 0xFF) << 8 | i;
-      i = 4;
       int k = response[3] & 0xFF;
       BleNameResponse.length = k;
-      byte arrayOfByte[k];
-      while (j < length) { 
-        arrayOfByte[j] = response[i]; 
-        j++; 
-        i++; 
+      // Name steht ab Byte 4, höchstens k Zeichen und nicht über das Paketende hinaus
+      BleNameResponse.bleName = "";
+      for (j = 0; j < k && (size_t)(4 + j) < length; j++) {
+        if (response[4 + j] == 0) break;
+        BleNameResponse.bleName += (char)response[4 + j];
       }
-      BleNameResponse.bleName = String((char*)arrayOfByte);
 
 
     /*Serial.print("cmdWord: ");
